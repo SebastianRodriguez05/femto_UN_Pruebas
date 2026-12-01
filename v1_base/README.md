@@ -6,39 +6,9 @@ La V1 es el procesador **femto_UN** que se envió a fabricar en el shuttle TTSKY
 
 ## 1. Arquitectura
 
-```mermaid
-flowchart LR
-    CPU["<b>FemtoRV32 Quark</b><br/>RV32I<br/>femtorv32_quark.v"]
-    DEC["Decodificador<br/>mem_address[31:16]"]
-    MUX["Multiplexor<br/>mem_rdata"]
-    FL["MappedSPIFlash<br/>0x0000_xxxx"]
-    RAM["MappedSPIRAM<br/>0x0001_xxxx"]
-    UART["perip_uart + uart<br/>0x0040_xxxx"]
-    XF[("Flash SPI<br/>programa")]
-    XR[("FM25V02<br/>F-RAM 32 KB")]
-    PC(["Terminal<br/>TXD / RXD"])
+![Diagrama de bloques de femto_UN V1](img/diagrama_bloques_v1.png)
 
-    CPU -- "mem_address" --> DEC
-    DEC -- "cs[0]" --> FL
-    DEC -- "cs[6]" --> RAM
-    DEC -- "cs[5]" --> UART
-    CPU -- "mem_wdata, mem_wmask, rd, wr" --> RAM
-    CPU -- "mem_wdata, wr" --> UART
-    FL -- "rdata" --> MUX
-    RAM -- "rdata" --> MUX
-    UART -- "d_out" --> MUX
-    MUX -- "mem_rdata" --> CPU
-    FL <-- "SPI: uo0, uo2, uo5 / ui0" --> XF
-    RAM <-- "SPI: uo1, uo3, uo4 / ui1" --> XR
-    UART <-- "uo7 / ui2" --> PC
-
-    linkStyle 0,1,2,3 stroke:#8B0000,stroke-width:2px
-    linkStyle 4,5 stroke:#2E7D32,stroke-width:2px
-    linkStyle 6,7,8,9 stroke:#1565C0,stroke-width:2px
-    linkStyle 10,11,12 stroke:#E65100,stroke-width:2px
-```
-
-Colores de las conexiones: rojo, dirección y selección; verde, datos hacia los periféricos; azul, datos hacia el CPU; naranja, pines del chip.
+El CPU pone una dirección en `mem_address`. El decodificador usa los 16 bits altos para activar un solo periférico (`cs[0]` flash, `cs[6]` RAM, `cs[5]` UART), y el multiplexor devuelve al CPU el dato de ese periférico por `mem_rdata`. Colores: azul, datos hacia el CPU; verde, datos hacia los periféricos; rojo oscuro, dirección; naranja, control. Fuente editable: [`img/diagrama_bloques_v1.svg`](img/diagrama_bloques_v1.svg).
 
 | Dirección | Periférico | Uso |
 |---|---|---|
@@ -137,7 +107,11 @@ La vista `sim/tt_um_femto_v1.gtkw` agrupa reloj y reset, CPU, flash, RAM (lo que
 
 ## 6. Pruebas con cocotb
 
-`sim/tb_cocotb.v` conecta el chip con los modelos de la flash y la RAM; `sim/test_femto.py` tiene dos pruebas:
+`sim/tb_cocotb.v` conecta el chip con los modelos de la flash y la RAM; `sim/test_femto.py` maneja el reloj y el reset desde Python, lee el pin TXD y revisa la memoria.
+
+![Proceso de las pruebas con cocotb](img/cocotb_v1.png)
+
+Las dos pruebas:
 
 | Prueba | Qué verifica | Resultado |
 |---|---|---|
