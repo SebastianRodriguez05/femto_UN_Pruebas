@@ -1,0 +1,19 @@
+# femto_UN — versiones del procesador
+
+Evolución del procesador RISC-V **femto_UN** (Universidad Nacional de Colombia), partiendo del diseño fabricado en el shuttle TTSKY25b de Tiny Tapeout. Cada versión es una carpeta independiente con su RTL, simulación funcional, pruebas con cocotb, síntesis y simulación post-síntesis, y un README con la arquitectura y los cambios respecto a la versión anterior.
+
+| Versión | Carpeta | Qué agrega | Estado |
+|---|---|---|---|
+| V1 | [`v1_base/`](v1_base/) | Diseño fabricado con los errores corregidos: RAM con WREN, 32 bits y 2 bytes de dirección; flash sin pérdida de la primera instrucción; núcleo sin latches | Verificada en simulación |
+| V2 | `v2_spi_unico_irq/` | Bus SPI único para flash y RAM, e interrupciones | Pendiente |
+| V3 | `v3_spi_unico_openram_irq/` | Memoria generada con OpenRAM | Pendiente |
+| V4 | `v4_memorias_dualport/` | Pila y variables en OpenRAM, banco de registros dual-port | Pendiente |
+
+## Herramientas
+
+Icarus Verilog 12, GTKWave, Yosys, cocotb 2 (Python) y, para ensamblar programas, la toolchain `riscv-none-elf-gcc` (xPack).
+
+## Referencias
+
+- Diseño fabricado: [cicamargoba/femto_UN](https://github.com/cicamargoba/femto_UN)
+- Repositorio del curso: [cicamargoba/VLSI](https://github.com/cicamargoba/VLSI)
