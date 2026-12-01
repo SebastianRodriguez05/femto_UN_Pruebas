@@ -136,10 +136,5 @@ La simulación post-síntesis reemplaza el RTL por esa netlist y usa los modelos
 
 ![Hello World en la simulación post-síntesis](img/post_sintesis_hello_world.png)
 
-La netlist post-síntesis solo tiene celdas de lógica. Las celdas de relleno, desacople, árbol de reloj y los diodos de antena (`ANTENNA_n`) se agregan después, al colocar y rutear (post-layout).
 
-## 8. Limitaciones
 
-- Verificado en simulación; falta probarlo en hardware (FPGA o un nuevo chip).
-- No se generó la netlist post-layout de la V1 (requiere correr el flujo completo de Tiny Tapeout).
-- El núcleo no tiene interrupciones; se agregan en la V2.
