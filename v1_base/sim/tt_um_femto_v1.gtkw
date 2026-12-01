@@ -1,0 +1,74 @@
+[*] Vista principal de femto_UN V1 (abrir con: make sim)
+[dumpfile] "tt_um_femto_TB.vcd"
+[timestart] 0
+[sst_width] 260
+[signals_width] 360
+@200
+-Reloj y reset
+@28
+tt_um_femto_TB.CLK
+tt_um_femto_TB.uut.resetn
+@200
+-CPU
+@22
+tt_um_femto_TB.uut.femto0.CPU.PC[23:0]
+tt_um_femto_TB.uut.femto0.CPU.instr[31:2]
+tt_um_femto_TB.uut.femto0.mem_address[31:0]
+tt_um_femto_TB.uut.femto0.mem_rdata[31:0]
+tt_um_femto_TB.uut.femto0.mem_wdata[31:0]
+tt_um_femto_TB.uut.femto0.mem_wmask[3:0]
+@28
+tt_um_femto_TB.uut.femto0.cs[6:0]
+@200
+-Flash SPI (programa)
+@28
+tt_um_femto_TB.uut.femto0.mapped_spi_flash.CS_N
+tt_um_femto_TB.uut.femto0.mapped_spi_flash.CLK
+tt_um_femto_TB.uut.femto0.mapped_spi_flash.MOSI
+tt_um_femto_TB.uut.femto0.mapped_spi_flash.MISO
+@24
+tt_um_femto_TB.uut.femto0.mapped_spi_flash.state[2:0]
+@22
+tt_um_femto_TB.uut.femto0.mapped_spi_flash.rdata[31:0]
+@200
+-RAM SPI: lo que pide el CPU
+@28
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.wr
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.rd
+@22
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.address[15:0]
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.wmask[3:0]
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.wdata[31:0]
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.rdata[31:0]
+@200
+-RAM SPI: bus hacia la FM25V02 (WREN 06, WRITE 02, READ 03)
+@28
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.CS_N
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.CLK
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.MOSI
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.MISO
+@24
+tt_um_femto_TB.uut.femto0.mapped_spi_ram.state[2:0]
+@200
+-UART
+@820
+tt_um_femto_TB.uart_texto[639:0]
+tt_um_femto_TB.uart_line[639:0]
+@28
+tt_um_femto_TB.TXD
+@820
+tt_um_femto_TB.uut.femto0.per_uart.uart0.tx_data[7:0]
+@200
+-Registros
+@22
++{x1_ra} tt_um_femto_TB.uut.femto0.CPU.\registerFile[1][31:0]
++{x2_sp} tt_um_femto_TB.uut.femto0.CPU.\registerFile[2][31:0]
++{x5_t0} tt_um_femto_TB.uut.femto0.CPU.\registerFile[5][31:0]
++{x6_t1} tt_um_femto_TB.uut.femto0.CPU.\registerFile[6][31:0]
++{x7_t2} tt_um_femto_TB.uut.femto0.CPU.\registerFile[7][31:0]
++{x10_a0} tt_um_femto_TB.uut.femto0.CPU.\registerFile[10][31:0]
++{x11_a1} tt_um_femto_TB.uut.femto0.CPU.\registerFile[11][31:0]
++{x12_a2} tt_um_femto_TB.uut.femto0.CPU.\registerFile[12][31:0]
++{x13_a3} tt_um_femto_TB.uut.femto0.CPU.\registerFile[13][31:0]
++{x14_a4} tt_um_femto_TB.uut.femto0.CPU.\registerFile[14][31:0]
++{x15_a5} tt_um_femto_TB.uut.femto0.CPU.\registerFile[15][31:0]
