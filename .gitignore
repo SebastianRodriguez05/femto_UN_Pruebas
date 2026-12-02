@@ -21,3 +21,7 @@ results.xml
 *.bin
 firmware_flash.hex
 firmware_shifted.hex
+
+# Registros de corridas
+*.log
+abc.history

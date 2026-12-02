@@ -1,0 +1,27 @@
+# =============================================================================
+#  Síntesis de femto_UN V2 a celdas sky130_fd_sc_hd (Yosys)
+#  Uso:   cd v2_spi_unico_irq/sim && make synth
+#  Salida: tt_um_femto_v2.v (netlist que simula `make post_sintesis`) y
+#          synth_stat.txt (celdas y área). Mismo flujo que la V1.
+# =============================================================================
+read_liberty -lib sky130_fd_sc_hd__tt_025C_1v80.lib
+
+read_verilog ../rtl/femto.v
+read_verilog ../rtl/femtorv32_quark_un_irq.v
+read_verilog ../rtl/MappedSPIBus.v
+read_verilog ../rtl/perip_uart.v
+read_verilog ../rtl/uart.v
+
+hierarchy -check -top tt_um_femto
+synth -top tt_um_femto -flatten
+dfflibmap -liberty sky130_fd_sc_hd__tt_025C_1v80.lib
+abc -liberty sky130_fd_sc_hd__tt_025C_1v80.lib
+setundef -zero
+hilomap -singleton -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+splitnets
+opt_clean -purge
+insbuf -buf sky130_fd_sc_hd__buf_2 A X
+
+check
+tee -o synth_stat.txt stat -liberty sky130_fd_sc_hd__tt_025C_1v80.lib
+write_verilog -noattr -noexpr -nohex -nodec -defparam tt_um_femto_v2.v
