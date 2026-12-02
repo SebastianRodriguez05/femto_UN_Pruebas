@@ -1,0 +1,31 @@
+# =============================================================================
+#  Síntesis de femto_UN V4 a celdas sky130_fd_sc_hd (Yosys)
+#  Uso:   cd v4_memorias_dualport/sim && make synth
+#  Salida: tt_um_femto_v4.v (netlist que simula `make post_sintesis`) y
+#          synth_stat.txt (celdas y área, sin las macros). Mismo flujo que las versiones anteriores.
+# =============================================================================
+read_liberty -lib sky130_fd_sc_hd__tt_025C_1v80.lib
+
+read_verilog ../rtl/femto.v
+read_verilog ../rtl/femtorv32_quark_un_irq.v
+read_verilog ../rtl/MappedSPIBus.v
+read_verilog ../rtl/perip_uart.v
+read_verilog ../rtl/uart.v
+read_verilog ../rtl/regfile_dualport.v
+# Las macros OpenRAM entran como cajas negras: su área se suma aparte (make area)
+read_verilog -lib ../rtl/sky130_sram_32x32_bb.v
+read_verilog -lib ../rtl/sky130_sram_32x32_1rw1r_bb.v
+
+hierarchy -check -top tt_um_femto
+synth -top tt_um_femto -flatten
+dfflibmap -liberty sky130_fd_sc_hd__tt_025C_1v80.lib
+abc -liberty sky130_fd_sc_hd__tt_025C_1v80.lib
+setundef -zero
+hilomap -singleton -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+splitnets
+opt_clean -purge
+insbuf -buf sky130_fd_sc_hd__buf_2 A X
+
+check
+tee -o synth_stat.txt stat -liberty sky130_fd_sc_hd__tt_025C_1v80.lib
+write_verilog -noattr -noexpr -nohex -nodec -defparam tt_um_femto_v4.v
