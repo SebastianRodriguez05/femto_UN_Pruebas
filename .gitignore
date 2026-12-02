@@ -25,3 +25,7 @@ firmware_shifted.hex
 # Registros de corridas
 *.log
 abc.history
+
+# Registros de corridas
+*.log
+abc.history
