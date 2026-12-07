@@ -5,7 +5,7 @@ La V2 parte de la [V1](../v1_base/) y cambia dos cosas de la arquitectura:
 - **Un solo bus SPI** para la flash y la RAM. SCK, MOSI y MISO son compartidos y cada memoria tiene su propio chip select. Un controlador (`MappedSPIBus.v`) reemplaza a `MappedSPIFlash.v` y `MappedSPIRAM.v`, y quedan libres tres pines del chip.
 - **Interrupciones.** El núcleo `femtorv32_quark_un_irq.v` agrega una entrada de IRQ, los CSR `mstatus`, `mtvec`, `mepc` y `mcause`, y la instrucción `mret`.
 
-Se verifica en simulación funcional (Icarus Verilog), pruebas con cocotb (2/2) y simulación post-síntesis con celdas sky130, que dan la misma salida; además se probó en FPGA (Tang Primer 20K, con un ESP32-C6 que emula la flash y una FM25V02 como RAM).
+Se verifica en simulación funcional (Icarus Verilog), pruebas con cocotb (2/2), simulación post-síntesis con celdas sky130 y simulación post-layout de la netlist del flujo de Tiny Tapeout (LibreLane), que dan la misma salida; además se probó en FPGA (Tang Primer 20K, con un ESP32-C6 que emula la flash y una FM25V02 como RAM).
 
 **Programa de prueba:** `hello_irq.S` envía un saludo leído de la flash, escribe "Hello World " en la RAM, lo lee y lo envía. Después habilita las interrupciones: cada flanco de subida en IRQ imprime `IRQ n` y cambia el LED. Es el mismo programa en simulación y en la FPGA.
 
@@ -75,6 +75,8 @@ v2_spi_unico_irq/
 │   └── hex/    hello_irq.hex (simulación) y hello_irq.bin (ESP32)
 ├── sintesis/   synth.ys, librería sky130_fd_sc_hd y synth_stat.txt
 ├── fpga/       Top para la Tang Primer 20K, pines, scripts de Gowin y emulador de flash del ESP32-C6
+├── tinytapeout/ Proyecto Tiny Tapeout de la V2 y flujo local con LibreLane (flujo_tt.sh, resumen_tt.py)
+├── post_layout/ Netlist post-layout, resumen, métricas y render del layout que deja flujo_tt.sh
 └── img/        Diagramas y capturas
 ```
 
@@ -91,6 +93,7 @@ export PATH=~/iverilog12/bin:$PATH
 | `make cocotb` | Pruebas cocotb (activar antes el entorno de cocotb) |
 | `make synth` | Síntesis con Yosys a celdas sky130 |
 | `make post_sintesis` | Simulación de la netlist hasta el saludo (`GL_ARGS=` para correr también las IRQ; `GL_ARGS=+max_us=N` para cortarla a los N µs) |
+| `make post_layout` | Simulación de la netlist post-layout, con los mismos `GL_ARGS` (antes: `cd ../tinytapeout && ./flujo_tt.sh todo`) |
 | `make firmware` | Ensambla `firmware/hello_irq.S` en `hex/hello_irq.hex` y `hex/hello_irq.bin` (no hace falta la toolchain RISC-V) |
 
 ## 5. Programa `hello_irq.S`
@@ -221,10 +224,87 @@ La captura corresponde a la prueba en hardware de este diseño (bus único e int
 
 Recursos de Gowin para este diseño: 2 627 LUT + ALU (13 %), 1 613 registros (10 %, 0 latches), 1 rPLL; Fmax de 33,1 MHz con el reloj de 24 MHz. La mayor parte de los registros es el banco de 32 × 32 bits, hecho con flip-flops.
 
-## 10. Limitaciones
+## 10. Flujo de Tiny Tapeout y simulación post-layout
+
+Igual que en la [V1](../v1_base/README.md#8-flujo-de-tiny-tapeout-y-simulación-post-layout), la carpeta [`tinytapeout/`](tinytapeout/) convierte la V2 en un proyecto de Tiny Tapeout y corre en el computador los mismos pasos que las GitHub Actions de Tiny Tapeout: pruebas del RTL, GDS con LibreLane (tt-support-tools `690a4c8`, LibreLane 2.4.2 en Docker, PDK sky130A), resúmenes, imagen del layout y pruebas sobre la netlist post-layout. Se mantienen el tamaño (4×2 tiles) y la configuración del chip fabricado; `info.yaml` cambia los pines por el bus único (`ui[0]`, `uo[0]`, `uo[5]`) y la interrupción (`ui[3]`), y deja libres `ui[1]`, `uo[1]` y `uo[4]`.
+
+```bash
+cd v2_spi_unico_irq/tinytapeout
+./flujo_tt.sh instalar   # una sola vez (si ya se hizo para la V1, solo crea el entorno de Python)
+./flujo_tt.sh todo       # preparar + test + gds + gl_test + copiar
+```
+
+Las corridas quedan en `~/tt_femto_v2`. El paso `copiar` deja en `post_layout/` la netlist, `resumen.md`, `metrics.csv` y `gds_render.png`, y `resumen_tt.py` llena las tablas de esta sección a partir de `metrics.csv` y `resumen.md`, con la V1 al lado para comparar. La prueba cocotb de Tiny Tapeout (`tinytapeout/test`) es una sola: saludo, contenido de la RAM y las cuatro interrupciones, en el RTL y en la netlist post-layout.
+
+### Layout
+
+![Layout de femto_UN V2 (4×2 tiles)](post_layout/gds_render.png)
+
+### Resultados
+
+<!-- inicio resultados_tt -->
+| Resultado | V1 | V2 |
+|---|---|---|
+| Área del bloque (4×2 tiles) | 154 113 µm² | 154 113 µm² |
+| Área de celdas | 116 238 µm² | 106 774 µm² |
+| Ocupación del bloque (celdas / bloque) | 75,4 % | 69,3 % |
+| Utilización del núcleo (resumen de TT) | 65,5 % | 60,8 % |
+| Celdas (sin relleno ni tap) | 11 342 | 9 933 |
+| Flip-flops / latches | 1 559 / 0 | 1 537 / 0 |
+| Cable ruteado | 362 mm | 406 mm |
+| DRC ruteo / Magic | 0 / 0 | 0 / 0 |
+| LVS | 0 errores | 0 errores |
+| Diodos de antena | 122 | 145 |
+| Redes con aviso de antena | 19 (23 pines) | 30 (39 pines) |
+| Violaciones de hold (todas las esquinas) | 0 | 0 |
+| Reloj máximo en la peor esquina | ≈ 33,7 MHz | ≈ 36,4 MHz |
+
+Tiempos con el reloj de 25 ns (40 MHz) que fija el flujo:
+
+| Esquina | Setup (peor holgura) | Hold (peor holgura) | Violaciones de setup |
+|---|---|---|---|
+| tt, 25 °C, 1,80 V | +4,94 ns | +0,31 ns | 0 |
+| ff, −40 °C, 1,95 V | +6,12 ns | +0,11 ns | 0 |
+| ss, 100 °C, 1,60 V | −2,07 ns | +0,87 ns | 1082 |
+<!-- fin resultados_tt -->
+
+- **Ocupación del bloque:** área de las celdas lógicas dividida por el área de 4×2 tiles. La "utilización del núcleo" es la que muestra el resumen de Tiny Tapeout y se calcula sobre el área útil, sin el borde; por eso no coinciden.
+- **Antenas:** en Tiny Tapeout son avisos, no impiden el envío.
+- **Tiempos:** el flujo restringe el reloj a 40 MHz. Las violaciones de setup aparecen solo en la esquina lenta (ss, 100 °C); la fila "Reloj máximo en la peor esquina" es el reloj con el que el diseño cumple en todas las esquinas, frente a los 25 MHz de la simulación y los 24 MHz de la FPGA.
+
+### Simulación post-layout
+
+```bash
+cd v2_spi_unico_irq/sim
+make post_layout              # hasta el saludo
+make post_layout GL_ARGS=     # saludo + cuatro interrupciones
+```
+
+Simula `post_layout/tt_um_femto.v`, la netlist final de LibreLane con pines de alimentación en cada celda (`-DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1`), con el mismo testbench, modelos de memoria y programa que la simulación funcional y la post-síntesis. El testbench conecta VPWR y VGND solo cuando se compila con `USE_POWER_PINS`. Los tiempos coinciden con el RTL: `femto_UN FPGA` hacia los 2,5 ms e `IRQ 1` a `IRQ 4` entre 9,1 y 13,1 ms.
+
+**Saludo.** `uart_line` arma "femto_UN FPGA" letra por letra mientras el bus lee el texto de la flash.
+
+![Saludo en la simulación post-layout](img/post_layout_saludo.png)
+
+**IRQ 1 (pulso corto).** Tras "Esperando IRQ..." llega un pulso de 4 ciclos en IRQ; la rutina imprime `IRQ 1` y al final pone el LED en 1.
+
+![IRQ 1 en la simulación post-layout](img/post_layout_irq1.png)
+
+**IRQ 2 (IRQ en 1 durante 300 µs).** Se atiende una sola vez, porque la interrupción es por flanco. El LED baja poco después del flanco y no al final de la rutina: el LED es el bit 2 del registro de control de la UART, y el primer `putc` de la nueva rutina escribe ese registro (pulso de enviar). Al terminar, la rutina escribe el LED en 0. Lo mismo ocurre en el RTL, porque es el mismo programa.
+
+![IRQ 2 en la simulación post-layout](img/post_layout_irq2.png)
+
+**IRQ 3 e IRQ 4 (dos pulsos seguidos).** Los dos pulsos están separados 2000 ciclos (80 µs) a propósito: el segundo llega mientras la rutina de la IRQ 3 sigue enviando texto, queda pendiente y se atiende apenas termina el `mret`. Por eso salen `IRQ 3` y, justo después, `IRQ 4`, sin perder ninguna. El LED vuelve a subir al final de la IRQ 3 y baja con la IRQ 4; termina en 0 después de cuatro cambios.
+
+![IRQ 3 en la simulación post-layout](img/post_layout_irq3.png)
+
+![IRQ 4 en la simulación post-layout](img/post_layout_irq4.png)
+
+Esta simulación comprueba el funcionamiento lógico del layout con un retardo fijo de 1 ns por celda; los retardos reales se revisan en el análisis de tiempos de LibreLane.
+
+## 11. Limitaciones
 
 - `sb` y `sh` no están soportados en la RAM (sección 2).
 - Falta repetir la prueba en FPGA con el bitstream de esta carpeta (que agrega los resets de `uart.v` y `MappedSPIBus.v`) y con `hello_irq.bin`, y tomar la foto del montaje.
 - Con el bus a 30 kHz el procesador es lento en la FPGA (el saludo tarda cerca de un segundo); lo limita el ESP32, que emula la flash por software.
-- No se generó la netlist post-layout.
 - El banco de registros sigue hecho con flip-flops; la V3 lo cambia por una memoria generada con OpenRAM.
