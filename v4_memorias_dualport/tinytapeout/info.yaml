@@ -1,0 +1,61 @@
+# Proyecto Tiny Tapeout de femto_UN V4 (pila y RAM de variables en OpenRAM,
+# banco de registros de dos puertos).
+# Mismo formato y tamaño que el info.yaml del chip fabricado (TTSKY25b);
+# los pines cambian por el bus único y la entrada de interrupción.
+project:
+  title:        "femto_UN V4"
+  author:       "Universidad Nacional de Colombia - Manizales"
+  discord:      ""
+  description:  "femtoRV32 con pila, RAM de variables y banco de registros de dos puertos en OpenRAM"
+  language:     "Verilog"
+  clock_hz:     0
+
+  # Tres macros OpenRAM: no caben en 4x2 (ver README)
+  tiles: "4x4"
+
+  top_module:  "tt_um_femto"
+
+  # Archivos de ../rtl (flujo_tt.sh los copia a src/)
+  source_files:
+    - "femto.v"
+    - "femtorv32_quark_un_irq.v"
+    - "MappedSPIBus.v"
+    - "perip_uart.v"
+    - "uart.v"
+    - "regfile_dualport.v"
+    - "sky130_sram_32x32_bb.v"          # cajas negras de las macros (GDS/LEF en ../macros)
+    - "sky130_sram_32x32_1rw1r_bb.v"
+
+pinout:
+  # Inputs
+  ui[0]: "spi_miso"
+  ui[1]: ""
+  ui[2]: "RXD"
+  ui[3]: "interrupt_request"
+  ui[4]: ""
+  ui[5]: ""
+  ui[6]: ""
+  ui[7]: ""
+
+  # Outputs
+  uo[0]: "spi_mosi"
+  uo[1]: ""
+  uo[2]: "spi_cs_n"
+  uo[3]: ""
+  uo[4]: ""
+  uo[5]: "spi_clk"
+  uo[6]: "LEDS"
+  uo[7]: "TXD"
+
+  # Bidirectional pins
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
+
+# Do not change!
+yaml_version: 6

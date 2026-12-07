@@ -7,9 +7,11 @@
 #     make cocotb         -> pruebas cocotb (activar antes el entorno de cocotb)
 #     make firmware       -> ensambla ../firmware/hello_v4.S en hex/hello_v4.hex
 #     make synth          -> Yosys: ../sintesis/tt_um_femto_v4.v + synth_stat.txt
-#     make area           -> área de celdas + macros (DP_AREA=área de la macro de 2 puertos)
+#     make area           -> área de celdas + macros (DP_AREA: área de la macro de 2 puertos)
 #     make post_sintesis  -> simula la netlist de Yosys con el mismo testbench
 #                            (hasta el saludo; con GL_ARGS= corre también las IRQ)
+#     make post_layout    -> simula la netlist de LibreLane (../post_layout, generada
+#                            con ../tinytapeout/flujo_tt.sh), con los modelos de las macros
 #     make clean
 # =============================================================================
 
@@ -63,8 +65,8 @@ CELLS   = verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v
 NETLIST = $(SYN_DIR)/tt_um_femto_v4.v
 # Macro sky130_sram_32x32: 287,32 x 152,54 µm (LEF generado con OpenRAM); hay dos.
 MACRO_AREA = 43828.79
-# Macro de dos puertos sky130_sram_32x32_1rw1r: área del LEF que genere OpenRAM
-DP_AREA ?= 0
+# Macro de dos puertos sky130_sram_32x32_1rw1r: 373,15 x 201,5 µm (LEF de OpenRAM)
+DP_AREA ?= 75189.72
 GL_ARGS ?= +solo_saludo
 
 synth:
@@ -89,6 +91,22 @@ post_sintesis: $(NETLIST)
 	gtkwave tt_um_femto_TB.vcd tt_um_femto_gl.gtkw &
 
 # ----------------------------------------------------------------------------
+# Simulación post-layout: netlist final de LibreLane (flujo de Tiny Tapeout).
+# Cada celda tiene pines de alimentación y las macros reciben vccd1/vssd1, por
+# eso -DUSE_POWER_PINS. Las tres macros son instancias: las simulan los modelos.
+# ----------------------------------------------------------------------------
+PL_NETLIST ?= ../post_layout/tt_um_femto.v
+
+post_layout: $(PL_NETLIST)
+	$(IVERILOG) -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=\#1 -I . -o post_layout.vvp -s tt_um_femto_TB \
+	  $(TB) $(PL_NETLIST) $(SRAM) $(MODELS) $(CELLS)
+	$(VVP) post_layout.vvp +firmware=$(FW_HEX) $(GL_ARGS)
+	gtkwave tt_um_femto_TB.vcd tt_um_femto_gl.gtkw &
+
+$(PL_NETLIST):
+	@echo "No existe $(PL_NETLIST). Generarla con: cd ../tinytapeout && ./flujo_tt.sh todo"; exit 1
+
+# ----------------------------------------------------------------------------
 # Pruebas con cocotb (source ~/venvs/cocotb/bin/activate)
 # ----------------------------------------------------------------------------
 cocotb:
@@ -101,6 +119,6 @@ cocotb:
 
 clean:
 	rm -rf build_cocotb __pycache__
-	rm -f sim.vvp post_sintesis.vvp *.vcd results.xml
+	rm -f sim.vvp post_sintesis.vvp post_layout.vvp *.vcd results.xml
 
-.PHONY: all run sim firmware synth area post_sintesis cocotb clean
+.PHONY: all run sim firmware synth area post_sintesis post_layout cocotb clean

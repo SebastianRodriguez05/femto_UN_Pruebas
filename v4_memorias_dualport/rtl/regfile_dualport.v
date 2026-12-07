@@ -13,18 +13,12 @@ module regfile_dualport (
     output [31:0] rs1,
     output [31:0] rs2
 );
-`ifdef USE_POWER_PINS
-  supply1 vccd1;
-  supply0 vssd1;
-`endif
+  // La alimentación de la macro (vccd1/vssd1) no se conecta aquí: en el flujo de
+  // Tiny Tapeout la conecta LibreLane a VPWR/VGND (PDN_MACRO_CONNECTIONS).
 
   wire [32:0] rf_dout0_w, rf_dout1_w;
 
   sky130_sram_32x32_1rw1r regfile_sram (
-`ifdef USE_POWER_PINS
-    .vccd1      (vccd1),
-    .vssd1      (vssd1),
-`endif
     // Puerto 0: escribe rd o lee rs2
     .clk0       (clk),
     .csb0       (~(leer | escribir)),

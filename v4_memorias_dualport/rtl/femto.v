@@ -88,10 +88,8 @@ module femto #(
    wire  wr = |mem_wmask;
    wire  rd = mem_rstrb;
 
-`ifdef USE_POWER_PINS
-   supply1 vccd1;                    // alimentación de las macros OpenRAM
-   supply0 vssd1;
-`endif
+   // La alimentación de las macros OpenRAM (vccd1/vssd1) no se conecta aquí: en el
+   // flujo de Tiny Tapeout la conecta LibreLane a VPWR/VGND (PDN_MACRO_CONNECTIONS).
 
    // ============== Flash SPI (cs[0]): solo programa y constantes ==============
    // El bus SPI queda solo para la flash; la RAM SPI se reemplaza por las dos
@@ -125,10 +123,6 @@ module femto #(
    wire [31:0] ram_dout   = ram_dout_w[31:0];
 
    sky130_sram_32x32 stack (
-`ifdef USE_POWER_PINS
-      .vccd1      (vccd1),
-      .vssd1      (vssd1),
-`endif
       .clk0       (clk),
       .csb0       (~(cs[6] & (rd | wr))),
       .web0       (~(cs[6] & wr)),
@@ -139,10 +133,6 @@ module femto #(
    );
 
    sky130_sram_32x32 sram (
-`ifdef USE_POWER_PINS
-      .vccd1      (vccd1),
-      .vssd1      (vssd1),
-`endif
       .clk0       (clk),
       .csb0       (~(cs[4] & (rd | wr))),
       .web0       (~(cs[4] & wr)),
