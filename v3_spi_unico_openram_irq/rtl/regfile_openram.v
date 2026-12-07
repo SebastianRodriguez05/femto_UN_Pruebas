@@ -11,10 +11,8 @@ module regfile_openram (
     input  [31:0] din,
     output [31:0] dout
 );
-`ifdef USE_POWER_PINS
-  supply1 vccd1;                   // alimentación de la macro (1,8 V)
-  supply0 vssd1;
-`endif
+  // La alimentación de la macro (vccd1/vssd1) no se conecta aquí: en el flujo de
+  // Tiny Tapeout la conecta LibreLane a VPWR/VGND (PDN_MACRO_CONNECTIONS).
 
   // Señales de la macro (csb0 y web0 son activas en bajo)
   wire        rf_csb0  = ~en;      // 0 = macro seleccionada
@@ -24,10 +22,6 @@ module regfile_openram (
   wire [32:0] rf_dout0_w;          // 33 bits: dato + columna de repuesto
 
   sky130_sram_32x32 regfile_sram (
-`ifdef USE_POWER_PINS
-    .vccd1      (vccd1),
-    .vssd1      (vssd1),
-`endif
     .clk0       (clk),
     .csb0       (rf_csb0),
     .web0       (rf_web0),

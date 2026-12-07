@@ -7,7 +7,8 @@
 //   2. pulso corto en IRQ                 -> "IRQ 1"
 //   3. IRQ en 1 durante 300 µs            -> una sola "IRQ 2" (se atiende el flanco)
 //   4. dos pulsos separados 2000 ciclos  -> "IRQ 3" e "IRQ 4" (el segundo llega durante la rutina)
-// Sirve para la simulación RTL (make sim) y para la post-síntesis (make post_sintesis).
+// Sirve para la simulación RTL (make sim), la post-síntesis (make post_sintesis)
+// y la post-layout (make post_layout).
 // Con +solo_saludo termina después del paso 1; con +max_us=N, a los N µs.
 `timescale 1ns / 1ps
 module tt_um_femto_TB();
@@ -34,7 +35,16 @@ module tt_um_femto_TB();
   // así que aquí se aísla con su CS.
   wire spi_miso = !flash_cs_n ? miso_flash : !ram_cs_n ? miso_ram : 1'b1;
 
+  // Netlist post-layout (-DUSE_POWER_PINS): cada celda necesita VPWR/VGND
+`ifdef USE_POWER_PINS
+  wire VPWR = 1'b1;
+  wire VGND = 1'b0;
+`endif
+
   tt_um_femto uut (
+`ifdef USE_POWER_PINS
+    .VPWR(VPWR), .VGND(VGND),
+`endif
     .clk(CLK), .rst_n(RESET), .ena(1'b1),
     .ui_in({4'b0000, IRQ, RXD, 1'b0, spi_miso}),
     .uo_out(uo), .uio_in(8'h00), .uio_out(), .uio_oe()

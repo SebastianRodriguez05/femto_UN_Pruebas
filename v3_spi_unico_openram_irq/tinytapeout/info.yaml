@@ -1,0 +1,59 @@
+# Proyecto Tiny Tapeout de femto_UN V3 (V2 + banco de registros en OpenRAM).
+# Mismo formato y tamaño que el info.yaml del chip fabricado (TTSKY25b);
+# los pines cambian por el bus único y la entrada de interrupción.
+project:
+  title:        "femto_UN V3"
+  author:       "Universidad Nacional de Colombia - Manizales"
+  discord:      ""
+  description:  "femtoRV32 con bus SPI único, interrupciones y banco de registros en OpenRAM"
+  language:     "Verilog"
+  clock_hz:     0
+
+  # Igual que el chip fabricado
+  tiles: "4x2"
+
+  top_module:  "tt_um_femto"
+
+  # Archivos de ../rtl (flujo_tt.sh los copia a src/)
+  source_files:
+    - "femto.v"
+    - "femtorv32_quark_un_irq.v"
+    - "MappedSPIBus.v"
+    - "perip_uart.v"
+    - "uart.v"
+    - "regfile_openram.v"
+    - "sky130_sram_32x32_bb.v"    # caja negra de la macro (GDS/LEF en ../macros)
+
+pinout:
+  # Inputs
+  ui[0]: "spi_miso (bus compartido)"
+  ui[1]: ""
+  ui[2]: "RXD"
+  ui[3]: "interrupt_request"
+  ui[4]: ""
+  ui[5]: ""
+  ui[6]: ""
+  ui[7]: ""
+
+  # Outputs
+  uo[0]: "spi_mosi (bus compartido)"
+  uo[1]: ""
+  uo[2]: "spi_cs_n"
+  uo[3]: "spi_cs_n_ram"
+  uo[4]: ""
+  uo[5]: "spi_clk (bus compartido)"
+  uo[6]: "LEDS"
+  uo[7]: "TXD"
+
+  # Bidirectional pins
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
+
+# Do not change!
+yaml_version: 6
