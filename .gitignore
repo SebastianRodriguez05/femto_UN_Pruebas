@@ -29,3 +29,6 @@ abc.history
 # Registros de corridas
 *.log
 abc.history
+
+# Carpeta de compilación de cocotb
+build/
