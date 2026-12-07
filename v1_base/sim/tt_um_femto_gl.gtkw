@@ -32,20 +32,20 @@ tt_um_femto_TB.spi_clk_ram
 tt_um_femto_TB.spi_mosi_ram
 tt_um_femto_TB.spi_miso_ram
 @200
--RAM: contenido del chip (direcciones 0x100 a 0x10B)
+-RAM: contenido del chip (direcciones 0x000 a 0x00B, hello_ram)
 @22
-tt_um_femto_TB.flashram0.\mem[256][7:0]
-tt_um_femto_TB.flashram0.\mem[257][7:0]
-tt_um_femto_TB.flashram0.\mem[258][7:0]
-tt_um_femto_TB.flashram0.\mem[259][7:0]
-tt_um_femto_TB.flashram0.\mem[260][7:0]
-tt_um_femto_TB.flashram0.\mem[261][7:0]
-tt_um_femto_TB.flashram0.\mem[262][7:0]
-tt_um_femto_TB.flashram0.\mem[263][7:0]
-tt_um_femto_TB.flashram0.\mem[264][7:0]
-tt_um_femto_TB.flashram0.\mem[265][7:0]
-tt_um_femto_TB.flashram0.\mem[266][7:0]
-tt_um_femto_TB.flashram0.\mem[267][7:0]
+tt_um_femto_TB.flashram0.\mem[0][7:0]
+tt_um_femto_TB.flashram0.\mem[1][7:0]
+tt_um_femto_TB.flashram0.\mem[2][7:0]
+tt_um_femto_TB.flashram0.\mem[3][7:0]
+tt_um_femto_TB.flashram0.\mem[4][7:0]
+tt_um_femto_TB.flashram0.\mem[5][7:0]
+tt_um_femto_TB.flashram0.\mem[6][7:0]
+tt_um_femto_TB.flashram0.\mem[7][7:0]
+tt_um_femto_TB.flashram0.\mem[8][7:0]
+tt_um_femto_TB.flashram0.\mem[9][7:0]
+tt_um_femto_TB.flashram0.\mem[10][7:0]
+tt_um_femto_TB.flashram0.\mem[11][7:0]
 @200
 -Pines del chip
 @22

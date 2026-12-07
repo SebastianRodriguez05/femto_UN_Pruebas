@@ -15,6 +15,9 @@
 #     make synth           -> Yosys: ../sintesis/tt_um_femto_v1.v + synth_stat.txt
 #     make post_sintesis   -> simula la netlist de Yosys (Ctrl+C y `finish` para parar)
 #
+#  Post-layout (netlist de LibreLane, ver ../tinytapeout):
+#     make post_layout     -> simula ../post_layout/tt_um_femto.v
+#
 #     make clean
 #
 #  Opciones: FW_HEX=archivo  TIEMPO_MS=N (0 = duración del testbench)  RAM_LOG=1
@@ -133,6 +136,22 @@ post_sintesis: $(NETLIST)
 	setsid -f gtkwave tt_um_femto_TB.vcd tt_um_femto_gl.gtkw
 
 # ----------------------------------------------------------------------------
+# Simulación post-layout: netlist de LibreLane (flujo de Tiny Tapeout de la V1,
+# ../tinytapeout/flujo_tt.sh). Es la netlist con pines de alimentación (.pnl):
+# cada celda recibe VPWR/VGND/VPB/VNB, por eso -DUSE_POWER_PINS.
+# ----------------------------------------------------------------------------
+PL_NETLIST ?= ../post_layout/tt_um_femto.v
+PL_DEFS     = -DUSE_POWER_PINS $(GL_DEFS)
+
+post_layout: $(PL_NETLIST)
+	$(IVERILOG) $(PL_DEFS) -I . -o post_layout.vvp -s tt_um_femto_TB $(TB) $(PL_NETLIST) $(MODELS) $(CELLS)
+	trap '' INT; $(VVP) post_layout.vvp +firmware=$(GL_HEX) +tiempo_ms=$(TIEMPO_MS) $(GL_PLUSARGS); \
+	setsid -f gtkwave tt_um_femto_TB.vcd tt_um_femto_gl.gtkw
+
+$(PL_NETLIST):
+	@echo "No existe $(PL_NETLIST). Generarla con: cd ../tinytapeout && ./flujo_tt.sh todo"; exit 1
+
+# ----------------------------------------------------------------------------
 # Pruebas con cocotb (activar antes el entorno: source ~/venvs/cocotb/bin/activate)
 # ----------------------------------------------------------------------------
 cocotb:
@@ -145,7 +164,7 @@ cocotb:
 
 clean:
 	rm -rf build_cocotb __pycache__ tb_cocotb.vcd
-	rm -f sim.vvp sim_original.vvp sim_31_*.vvp post_sintesis.vvp a.out *.vcd ram_log*.txt femto_ram_original.v
+	rm -f sim.vvp sim_original.vvp sim_31_*.vvp post_sintesis.vvp post_layout.vvp a.out *.vcd ram_log*.txt femto_ram_original.v
 	rm -rf build_original build_31
 
-.PHONY: all run sim ver_ram firmware test_ram test_ram_original test_31bits synth post_sintesis cocotb clean
+.PHONY: all run sim ver_ram firmware test_ram test_ram_original test_31bits synth post_sintesis post_layout cocotb clean

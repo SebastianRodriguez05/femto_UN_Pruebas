@@ -191,8 +191,10 @@ always #(tck/2) CLK <= ~CLK;
     $dumpvars(1, flashram0);                // v2: pines del chip de RAM
 `ifdef SIM
     for(idx = 0; idx < 32; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.uut.femto0.CPU.registerFile[idx]);
-    for(idx = 0; idx < 64; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.flashram0.mem[idx]);
 `endif
+    // Zona usada por hello_ram.S (0x000 - 0x00B). Está en el modelo de la RAM
+    // (fuera del chip), así que también se ve con las netlists.
+    for(idx = 0; idx < 64; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.flashram0.mem[idx]);
     // v2: zona usada por test_ram_bytes.S (0x100 - 0x10B). Está en el modelo
     // de la RAM (fuera del chip), así que también se ve con la netlist.
     for(idx = 256; idx < 268; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.flashram0.mem[idx]);
