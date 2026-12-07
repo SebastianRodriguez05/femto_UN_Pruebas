@@ -1,0 +1,94 @@
+[*] Vista principal de femto_UN V5 (abrir con: make sim)
+[dumpfile] "tt_um_femto_TB.vcd"
+[timestart] 0
+[sst_width] 260
+[signals_width] 380
+@200
+-Reloj y reset
+@28
+tt_um_femto_TB.CLK
+tt_um_femto_TB.uut.resetn
+@200
+-UART: texto recibido (formato ASCII)
+@820
+tt_um_femto_TB.uart_texto[639:0]
+tt_um_femto_TB.uart_line[639:0]
+@28
+tt_um_femto_TB.TXD
+tt_um_femto_TB.LED
+@200
+-Interrupciones
+@28
+tt_um_femto_TB.IRQ
+tt_um_femto_TB.uut.femto0.CPU.interrupt_request_sticky
+tt_um_femto_TB.uut.femto0.CPU.mstatus
+tt_um_femto_TB.uut.femto0.CPU.mcause
+@22
+tt_um_femto_TB.uut.femto0.CPU.mtvec[23:0]
+tt_um_femto_TB.uut.femto0.CPU.mepc[23:0]
+tt_um_femto_TB.uut.femto0.CPU.PC[23:0]
+@200
+-Bus SPI único (pines)
+@28
+tt_um_femto_TB.flash_cs_n
+tt_um_femto_TB.ram_cs_n
+tt_um_femto_TB.spi_sck
+tt_um_femto_TB.spi_mosi
+tt_um_femto_TB.spi_miso
+@200
+-MappedSPIBus (0 IDLE, 1 WREN, 2 GAP, 3 XFER, 4 DONE)
+@24
+tt_um_femto_TB.uut.femto0.mapped_spi.state[2:0]
+@28
+tt_um_femto_TB.uut.femto0.mapped_spi.busy
+@22
+tt_um_femto_TB.uut.femto0.mapped_spi.shift_out[31:0]
+tt_um_femto_TB.uut.femto0.mapped_spi.rdata[31:0]
+tt_um_femto_TB.uut.femto0.mem_address[31:0]
+tt_um_femto_TB.uut.femto0.mem_wdata[31:0]
+@200
+-RAM de variables (16 palabras, 0x0041_0000)
+@28
+tt_um_femto_TB.uut.femto0.sram.en
+tt_um_femto_TB.uut.femto0.sram.we
+@22
+tt_um_femto_TB.uut.femto0.sram.addr[3:0]
+tt_um_femto_TB.uut.femto0.sram.dout[31:0]
++{contador_irq} tt_um_femto_TB.uut.femto0.sram.palabra[0].q[31:0]
++{led} tt_um_femto_TB.uut.femto0.sram.palabra[1].q[31:0]
++{frase_Hell} tt_um_femto_TB.uut.femto0.sram.palabra[4].q[31:0]
++{frase_o_Wo} tt_um_femto_TB.uut.femto0.sram.palabra[5].q[31:0]
++{frase_rld_} tt_um_femto_TB.uut.femto0.sram.palabra[6].q[31:0]
+@200
+-Pila (16 palabras, 0x0001_0000)
+@28
+tt_um_femto_TB.uut.femto0.stack.en
+tt_um_femto_TB.uut.femto0.stack.we
+@22
+tt_um_femto_TB.uut.femto0.stack.addr[3:0]
++{sp_x2} tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.\mem[2][32:0]
++{pila_0x3C} tt_um_femto_TB.uut.femto0.stack.palabra[15].q[31:0]
++{pila_0x38} tt_um_femto_TB.uut.femto0.stack.palabra[14].q[31:0]
++{pila_0x34} tt_um_femto_TB.uut.femto0.stack.palabra[13].q[31:0]
++{pila_0x30} tt_um_femto_TB.uut.femto0.stack.palabra[12].q[31:0]
++{pila_0x2C} tt_um_femto_TB.uut.femto0.stack.palabra[11].q[31:0]
+@200
+-Banco de registros (OpenRAM, un puerto)
+@28
+tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.csb0
+tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.web0
+@22
+tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.addr0[4:0]
+tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.dout0[32:0]
+tt_um_femto_TB.uut.femto0.CPU.rs1[31:0]
+tt_um_femto_TB.uut.femto0.CPU.rs2[31:0]
+@24
+tt_um_femto_TB.uut.femto0.CPU.state[5:0]
+@200
+-Registros del programa (palabras del banco)
+@22
++{x1_ra} tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.\mem[1][32:0]
++{x8_s0_uart} tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.\mem[8][32:0]
++{x9_s1_ram} tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.\mem[9][32:0]
++{x10_a0} tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.\mem[10][32:0]
++{x11_a1} tt_um_femto_TB.uut.femto0.CPU.banco.regfile_sram.\mem[11][32:0]

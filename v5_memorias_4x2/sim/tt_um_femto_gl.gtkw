@@ -1,0 +1,27 @@
+[*] Vista post-síntesis de femto_UN V5 (abrir con: make post_sintesis)
+[dumpfile] "tt_um_femto_TB.vcd"
+[timestart] 0
+[sst_width] 260
+[signals_width] 300
+@200
+-Reloj y reset
+@28
+tt_um_femto_TB.CLK
+tt_um_femto_TB.RESET
+@200
+-UART (formato ASCII)
+@820
+tt_um_femto_TB.uart_texto[639:0]
+tt_um_femto_TB.uart_line[639:0]
+@28
+tt_um_femto_TB.TXD
+tt_um_femto_TB.LED
+tt_um_femto_TB.IRQ
+@200
+-Bus SPI único
+@28
+tt_um_femto_TB.flash_cs_n
+tt_um_femto_TB.ram_cs_n
+tt_um_femto_TB.spi_sck
+tt_um_femto_TB.spi_mosi
+tt_um_femto_TB.spi_miso
