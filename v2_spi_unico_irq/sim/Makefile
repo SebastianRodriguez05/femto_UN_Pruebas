@@ -6,7 +6,7 @@
 #     make run            -> solo simula
 #     make cocotb         -> pruebas cocotb (activar antes el entorno de cocotb)
 #     make firmware       -> ensambla ../firmware/hello_irq.S: hex/hello_irq.hex
-#                            (simulación) y hex/hello_irq.bin (ESP32, FPGA)
+#                            (simulación) y hex/hello_irq.bin (flash de la FPGA)
 #     make synth          -> Yosys: ../sintesis/tt_um_femto_v2.v + synth_stat.txt
 #     make post_sintesis  -> simula la netlist de Yosys con el mismo testbench
 #                            (hasta el saludo; con GL_ARGS= corre también las IRQ)

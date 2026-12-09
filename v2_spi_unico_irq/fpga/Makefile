@@ -1,19 +1,19 @@
 # femto_UN V2 en la Tang Primer 20K Dock
 #
-#   make esp-firmware  esp32_flash_emu/firmware.h desde ../sim/hex/hello_irq.bin
-#   make esp-upload    compila y sube el emulador de flash al ESP32-C6 (arduino-cli)
-#   make bitstream     síntesis, place & route y bitstream con Gowin (gw_sh)
-#   make prog          carga el bitstream en la FPGA (se pierde al apagar)
+#   make imagen     build/flash.bin: ../sim/hex/hello_irq.bin relleno con FF hasta 2 MB
+#   make flash      graba build/flash.bin en la flash con un CH341A (flashrom)
+#   make bitstream  síntesis, place & route y bitstream con Gowin (gw_sh)
+#   make prog       carga el bitstream en la FPGA (se pierde al apagar)
 #
 # El programa se ensambla con:  cd ../sim && make firmware
 
-FS      = build/femto_tang20k/impl/pnr/femto_tang20k.fs
-BIN    ?= ../sim/hex/hello_irq.bin
-ESP     = $(CURDIR)/esp32_flash_emu
-ARDUINO ?= $(HOME)/arduino-cli/arduino-cli
-PORT    ?= /dev/ttyACM0
+FS       = build/femto_tang20k/impl/pnr/femto_tang20k.fs
+BIN     ?= ../sim/hex/hello_irq.bin
+IMG      = build/flash.bin
+FLASH_KB = 2048
+FLASHROM ?= sudo flashrom -p ch341a_spi
 
-.PHONY: bitstream prog esp-firmware esp-upload clean
+.PHONY: bitstream prog imagen flash clean
 
 bitstream:
 	QT_QPA_PLATFORM=offscreen gw_sh build.tcl
@@ -22,12 +22,13 @@ bitstream:
 prog:
 	openFPGALoader -b tangprimer20k $(FS)
 
-esp-firmware:
-	python3 bin2h.py $(BIN) $(ESP)/firmware.h
+imagen:
+	mkdir -p build
+	python3 -c "d=open('$(BIN)','rb').read(); open('$(IMG)','wb').write(d+b'\xff'*($(FLASH_KB)*1024-len(d)))"
+	@ls -la $(IMG)
 
-esp-upload:
-	$(ARDUINO) compile --fqbn esp32:esp32:esp32c6 $(ESP)
-	$(ARDUINO) upload -p $(PORT) --fqbn esp32:esp32:esp32c6 $(ESP)
+flash: imagen
+	$(FLASHROM) -w $(IMG)
 
 clean:
 	rm -rf build

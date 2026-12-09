@@ -8,7 +8,7 @@ Grabar `hello_irq` en la flash, conectar la RAM FM25V02 al mismo bus y un adapta
 
 ## External hardware
 
-- Flash SPI (W25Q32 o emulador con ESP32-C6)
+- Flash SPI (W25Q32, ZD25WQ16B u otra compatible con el comando 03h)
 - RAM SPI FM25V02
 - Adaptador USB-UART
 - Pulsador o generador para la interrupción

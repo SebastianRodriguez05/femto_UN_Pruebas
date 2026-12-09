@@ -92,5 +92,5 @@ Para abrirla: KiCad 10 → *Abrir proyecto* → `kicad/femto_UN_tester.kicad_pro
 | Versión | ¿Sirve esta placa? |
 |---|---|
 | Chip fabricado y [V1](../v1_base/) | Sí: es su pinout (dos buses SPI) |
-| [V2](../v2_spi_unico_irq/) y [V3](../v3_spi_unico_openram_irq/) | No directamente: usan un solo bus (SCK en `uo5`, MOSI en `uo0`, MISO en `ui0`) y la IRQ en `ui3`. La V2 se probó en FPGA con el mismo bus en un montaje propio |
+| [V2](../v2_spi_unico_irq/) y [V3](../v3_spi_unico_openram_irq/) | No directamente: usan un solo bus (SCK en `uo5`, MOSI en `uo0`, MISO en `ui0`) y la IRQ en `ui3`. La V2 se probó en FPGA con la flash y la RAM de esta placa, uniendo los dos buses en una protoboard (ver [V2, sección 9](../v2_spi_unico_irq/README.md#9-prueba-en-fpga-tang-primer-20k-dock)) |
 | [V4](../v4_memorias_dualport/) | Solo la flash: la RAM pasa a OpenRAM dentro del chip |

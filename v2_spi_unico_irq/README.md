@@ -5,7 +5,7 @@ La V2 parte de la [V1](../v1_base/) y cambia dos cosas de la arquitectura:
 - **Un solo bus SPI** para la flash y la RAM. SCK, MOSI y MISO son compartidos y cada memoria tiene su propio chip select. Un controlador (`MappedSPIBus.v`) reemplaza a `MappedSPIFlash.v` y `MappedSPIRAM.v`, y quedan libres tres pines del chip.
 - **Interrupciones.** El núcleo `femtorv32_quark_un_irq.v` agrega una entrada de IRQ, los CSR `mstatus`, `mtvec`, `mepc` y `mcause`, y la instrucción `mret`.
 
-Se verifica en simulación funcional (Icarus Verilog), pruebas con cocotb (2/2), simulación post-síntesis con celdas sky130 y simulación post-layout de la netlist del flujo de Tiny Tapeout (LibreLane), que dan la misma salida; además se probó en FPGA (Tang Primer 20K, con un ESP32-C6 que emula la flash y una FM25V02 como RAM).
+Se verifica en simulación funcional (Icarus Verilog), pruebas con cocotb (2/2), simulación post-síntesis con celdas sky130 y simulación post-layout de la netlist del flujo de Tiny Tapeout (LibreLane), que dan la misma salida; además se probó en FPGA (Tang Primer 20K, con la flash ZD25WQ16B y la RAM FM25V02 de la [placa tester](../placa_tester/)).
 
 **Programa de prueba:** `hello_irq.S` envía un saludo leído de la flash, escribe "Hello World " en la RAM, lo lee y lo envía. Después habilita las interrupciones: cada flanco de subida en IRQ imprime `IRQ n` y cambia el LED. Es el mismo programa en simulación y en la FPGA.
 
@@ -29,7 +29,7 @@ El decodificador de direcciones y el multiplexor son los de la V1. La diferencia
 | Leer de la RAM | CS RAM = 0 · `03` + 2 bytes de dirección + 4 bytes de dato · CS = 1 |
 | Escribir en la RAM | CS RAM = 0 · `06` (WREN) · CS = 1 · CS RAM = 0 · `02` + 2 bytes de dirección + 4 bytes · CS = 1 |
 
-El dato viaja en *little-endian*. Estados: `IDLE` (0), `WREN` (1), `GAP` (2, CS en alto entre WREN y WRITE), `XFER` (3, comando + dirección + dato) y `DONE` (4, CS en alto antes de aceptar otro pedido). Parámetros: `SPI_DIV` (SCK = clk / (2·`SPI_DIV`)) y `SPI_CS_WAIT` (espera antes del primer flanco de SCK y después de cada trama, para memorias lentas como el ESP32).
+El dato viaja en *little-endian*. Estados: `IDLE` (0), `WREN` (1), `GAP` (2, CS en alto entre WREN y WRITE), `XFER` (3, comando + dirección + dato) y `DONE` (4, CS en alto antes de aceptar otro pedido). Parámetros: `SPI_DIV` (SCK = clk / (2·`SPI_DIV`)) y `SPI_CS_WAIT` (espera antes del primer flanco de SCK y después de cada trama, para memorias lentas).
 
 ### Interrupciones
 
@@ -72,9 +72,9 @@ v2_spi_unico_irq/
 ├── rtl/        Verilog del procesador (5 archivos)
 ├── firmware/   hello_irq.S y rvasm.py (ensamblador mínimo RV32I + CSR, en Python)
 ├── sim/        Testbench, modelos de flash y RAM (los de la V1), Makefile, vistas de GTKWave, cocotb
-│   └── hex/    hello_irq.hex (simulación) y hello_irq.bin (ESP32)
+│   └── hex/    hello_irq.hex (simulación) y hello_irq.bin (flash)
 ├── sintesis/   synth.ys, librería sky130_fd_sc_hd y synth_stat.txt
-├── fpga/       Top para la Tang Primer 20K, pines, scripts de Gowin y emulador de flash del ESP32-C6
+├── fpga/       Top para la Tang Primer 20K, pines, scripts de Gowin, grabación de la flash y captura de PulseView
 ├── tinytapeout/ Proyecto Tiny Tapeout de la V2 y flujo local con LibreLane (flujo_tt.sh, resumen_tt.py)
 ├── post_layout/ Netlist post-layout, resumen, métricas y render del layout que deja flujo_tt.sh
 └── img/        Diagramas y capturas
@@ -188,39 +188,87 @@ En las ondas de la netlist se ven el texto de la UART, la actividad del CS de la
 
 ## 9. Prueba en FPGA (Tang Primer 20K Dock)
 
+La prueba usa las memorias de la [placa tester](../placa_tester/) del femto_UN. La placa tiene dos buses SPI, uno por memoria (la arquitectura del chip fabricado); para la V2 los dos buses se unen en una protoboard: SCK, MOSI y MISO de la flash con los de la RAM, y un CS para cada memoria. Las dos memorias dejan MISO en alta impedancia cuando su CS está en alto, así que pueden compartir ese cable.
+
 | Elemento | Función |
 |---|---|
 | Tang Primer 20K Dock (GW2A-LV18PG256C8/I7) | femto_UN V2; PLL de 27 a 24 MHz |
-| ESP32-C6 | Emula la flash con `hello_irq.bin` (`fpga/esp32_flash_emu/`) |
-| FM25V02 | RAM SPI (32 KB, dirección de 2 bytes) |
+| Flash ZD25WQ16B (placa tester, U1) | Programa `hello_irq.bin`, grabado con un programador CH341A |
+| FM25V02 (placa tester, U2) | RAM SPI (32 KB, dirección de 2 bytes) |
 | FTDI FT232R | UART a 115 200 baud |
+| Analizador lógico (Saleae Logic compatible, PulseView) | Bus SPI: SCK, MOSI, MISO, CS flash y CS RAM |
 
-Todo el bus va en el PMOD0 del Dock:
+![Montaje: Tang Primer 20K, placa tester, protoboard y FTDI](img/fpga_montaje.jpg)
 
-| Señal | Pin FPGA | ESP32-C6 | FM25V02 |
-|---|---|---|---|
-| SCK | T7 | GPIO6 | pin 6 |
-| MOSI | T8 | GPIO5 | pin 5 |
-| MISO | P9 | GPIO4 | pin 2 |
-| CS flash | P8 | GPIO7 | — |
-| CS RAM | T6 | — | pin 1 |
-| UART TX / RX | P6 / R8 (FTDI) | | |
+### Grabación de la flash
 
-- **Botones:** S0 = reset (sin rebotes), S1 = IRQ (con antirrebote).
-- **LEDs:** L14 = LED del femto, L16 = latido, N14 = acceso a la RAM, N16 = acceso a la flash.
-- **Bus:** 30 kHz (`SPI_DIV = 400`) con `SPI_CS_WAIT = 6`, para que el ESP32 alcance a responder. Cada instrucción tarda unos 2 ms.
+La flash se graba fuera del montaje, con el CH341A conectado al conector J5 (J_PROG) de la placa tester: CS, MOSI, MISO, CLK, 3V3 y GND. flashrom no tiene la ZD25WQ16B en su lista, pero la reconoce por SFDP (`SFDP-capable chip`, 2048 kB). flashrom pide un archivo del tamaño de la flash, así que el programa se rellena con `FF` hasta 2 MB:
 
 ```bash
 cd v2_spi_unico_irq/sim && make firmware          # hex/hello_irq.bin
 cd ../fpga
-make esp-firmware && make esp-upload              # emulador de flash en el ESP32-C6
-make bitstream && make prog                       # Gowin + openFPGALoader
+make imagen                                       # build/flash.bin (2 MB)
+make flash                                        # flashrom: borra, graba y verifica
+```
+
+Los primeros bytes de la flash deben ser `13 00 00 00 37 04 40 00` (`nop`, `lui s0, 0x400`). Antes de conectar el CH341A conviene medir que sus líneas trabajen a 3,3 V: algunas versiones sacan 5 V en CS, CLK y MOSI.
+
+### Conexiones
+
+Todo el bus va en el PMOD0 del Dock. El bus de la flash sale por J5 y el de la RAM por los puntos de prueba:
+
+| Señal | Pin FPGA | Placa tester | Analizador |
+|---|---|---|---|
+| SCK | T7 | J5 CLK + TP9 (SCK RAM) | D0 |
+| MOSI | T8 | J5 MOSI + TP8 (MOSI RAM) | D1 |
+| MISO | P9 | J5 MISO + TP7 (MISO RAM) | D2 |
+| CS flash | P8 | J5 CS | D3 |
+| CS RAM | T6 | TP10 | D4 |
+| 3V3 / GND | 3V3 / GND del Dock | J5 3V3 / J5 GND | GND |
+| UART TX / RX | P6 / R8 (FTDI) | — | — |
+
+- **Botones:** S0 = reset (sin rebotes), S1 = IRQ (con antirrebote).
+- **LEDs:** L14 = LED del femto, L16 = latido, N14 = acceso a la RAM, N16 = acceso a la flash.
+- **Bus:** 30 kHz (`SPI_DIV = 400`) con `SPI_CS_WAIT = 6`. Cada lectura de instrucción tarda unos 2,3 ms.
+
+```bash
+cd v2_spi_unico_irq/fpga
+make bitstream && make prog                       # Gowin + openFPGALoader (switch 1 del DIP en ON)
 sudo minicom -b 115200 -D /dev/ttyUSB0            # luego S0 (reset) y S1 (IRQ)
 ```
 
-![Salida en minicom con interrupciones](img/fpga_minicom.webp)
+![Salida en minicom](img/fpga_flash_minicom.png)
 
-La captura corresponde a la prueba en hardware de este diseño (bus único e interrupciones), con el programa de prueba original, que da la misma salida que `hello_irq.S`. Cada pulsación de S1 imprime una sola línea `IRQ n`. En la captura el saludo reaparece después de varias interrupciones sin presionar S0; en simulación no ocurre, así que la causa probable está en el montaje o en el emulador de flash (el comando `p` del ESP32 muestra las transacciones con error).
+Con S0 aparecen `femto_UN FPGA`, `Hello World` (leído de la RAM) y `Esperando IRQ...`; cada pulsación de S1 imprime una sola línea `IRQ n`.
+
+### Captura del bus en PulseView
+
+La captura completa está en [`fpga/prueba_flash_ram.sr`](fpga/prueba_flash_ram.sr) (2 MHz, 5 s). Empieza en la primera escritura en la RAM (disparo en el flanco de bajada de CS_RAM). Para ver las tramas se agregan dos decodificadores SPI, uno con CS# = CS_FLASH y otro con CS# = CS_RAM (CS activo en bajo, CPOL = 0, CPHA = 0, MSB primero, 8 bits).
+
+**Vista general (5 s).** CS_FLASH está activo casi todo el tiempo: el femto no tiene caché y lee cada instrucción de la flash, incluso en `bucle: j bucle`. CS_RAM solo se mueve en los primeros 450 ms, cuando el programa guarda "Hello World " y lo vuelve a leer; después la RAM no se usa, porque el contador de IRQ va en un registro. Los dos CS nunca están en bajo al mismo tiempo.
+
+![Vista general de la captura](img/fpga_pulseview_general.png)
+
+**Escrituras en la RAM (0 a 25 ms).** Cada `sw` produce dos tramas en CS_RAM: `06` (WREN), el CS sube (estado `GAP`) y luego `02` + 2 bytes de dirección + 4 bytes de dato en *little-endian*. Entre una y otra escritura aparecen lecturas de la flash (las instrucciones siguientes). MISO queda en `FF` durante las escrituras porque la RAM no contesta.
+
+| Tiempo | MOSI |
+|---|---|
+| 0 / 0,5 ms | `06` (coincide con el disparo) · `02 00 00 48 65 6C 6C` ("Hell") |
+| 9,5 / 9,9 ms | `06` · `02 00 04 6F 20 57 6F` ("o Wo") |
+| 18,9 / 19,4 ms | `06` · `02 00 08 72 6C 64 20` ("rld ") |
+| 23,7 / 24,2 ms | `06` · `02 00 0C 00 00 00 00` (fin de la cadena) |
+
+![Escrituras en la RAM](img/fpga_pulseview_escrituras_ram.png)
+
+**Lecturas de la RAM (38 a 452 ms).** `puts` lee la cadena con `lbu`, un byte por vez. El bus siempre trae la palabra completa, así que cada dirección se lee cuatro veces (una por letra): `03 00 00` devuelve `48 65 6C 6C`, `03 00 04` devuelve `6F 20 57 6F`, `03 00 08` devuelve `72 6C 64 20` y `03 00 0C` devuelve `00 00 00 00`, que termina el texto. Son 13 lecturas, separadas unos 34 ms (el `putc` de cada letra, ejecutado desde la flash).
+
+![Lecturas de la RAM](img/fpga_pulseview_lecturas_ram.png)
+
+**Lecturas de la flash.** Cada trama es `03` + 3 bytes de dirección + 4 bytes de dato. En el acercamiento se ven `03 00 01 04` → `67 80 00 00` (`ret` de `putc`), `03 00 00 DC` → `13 05 15 00` (`addi a0, a0, 1` de `puts`) y `03 00 00 E0` → `6F F0 DF FE` (`j puts_sig`). Durante los primeros 4 bytes MISO no lleva información: la flash todavía está recibiendo el comando.
+
+![Lecturas de la flash](img/fpga_pulseview_flash.png)
+
+Al comparar las 2 142 lecturas de la flash de la captura con `hello_irq.bin`, 2 137 coinciden. Desde los 1 179 ms el procesador queda en `0x7C` (`bucle`), y a los 2 748, 3 802 y 4 988 ms salta a `0x80`: son tres interrupciones (S1) atendidas por la rutina, que lee `txt_irq` de la flash y vuelve con `mret` a `0x7C`.
 
 Recursos de Gowin para este diseño: 2 627 LUT + ALU (13 %), 1 613 registros (10 %, 0 latches), 1 rPLL; Fmax de 33,1 MHz con el reloj de 24 MHz. La mayor parte de los registros es el banco de 32 × 32 bits, hecho con flip-flops.
 
@@ -305,6 +353,6 @@ Esta simulación comprueba el funcionamiento lógico del layout con un retardo f
 ## 11. Limitaciones
 
 - `sb` y `sh` no están soportados en la RAM (sección 2).
-- Falta repetir la prueba en FPGA con el bitstream de esta carpeta (que agrega los resets de `uart.v` y `MappedSPIBus.v`) y con `hello_irq.bin`, y tomar la foto del montaje.
-- Con el bus a 30 kHz el procesador es lento en la FPGA (el saludo tarda cerca de un segundo); lo limita el ESP32, que emula la flash por software.
+- El bus de la FPGA quedó a 30 kHz, así que cada instrucción tarda unos 2,3 ms y el saludo cerca de un segundo. La flash y la FM25V02 admiten un SCK mucho más alto; bajar `SPI_DIV` y `CS_WAIT` en `top_tang20k.v` acelera el procesador sin cambiar el RTL.
+- En la captura de PulseView, 5 de las 2 142 lecturas de la flash devolvieron `FF FF FF FF` (MISO sin manejar), todas mientras el procesador estaba en el bucle; el programa siguió funcionando. No se identificó la causa; el montaje usa cables largos y una protoboard.
 - El banco de registros sigue hecho con flip-flops; la V3 lo cambia por una memoria generada con OpenRAM.
