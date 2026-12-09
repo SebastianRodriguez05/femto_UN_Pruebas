@@ -109,7 +109,7 @@ Con la palabra `hola`, cada carácter produce una lectura en fase mala (WREN), u
 
 [`placa_tester/`](placa_tester/): placa **femto_UN tester v1.0** (KiCad 10) para probar el chip fabricado en Tiny Tapeout. Tiene la flash y la RAM SPI, la UART y puntos de prueba en los dos buses SPI, y se conecta a la placa de Tiny Tapeout por sus PMOD. Con la placa de demostración ETR, que lleva el chip femto_UN en el QFN breakout, la placa tester encaja en los tres conectores de abajo: IN (`ui_in`), BIDIR (`uio`, sin usar) y OUT (`uo_out`).
 
-![Placa tester conectada a la placa de demostración de Tiny Tapeout con el chip femto_UN](placa_tester/img/placa_tester_demoboard.jpg)
+![Placa tester conectada a la placa de demostración de Tiny Tapeout con el chip femto_UN](placa_tester/img/placa_tester_demoboard.jpeg)
 
 Las memorias de la placa también sirvieron para probar la [V2](v2_spi_unico_irq/README.md#9-prueba-en-fpga-tang-primer-20k-dock) en una FPGA, uniendo sus dos buses en una protoboard.
 
