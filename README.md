@@ -2,6 +2,8 @@
 
 Evolución del procesador RISC-V **femto_UN** (Universidad Nacional de Colombia), partiendo del diseño fabricado en el shuttle TTSKY25b de Tiny Tapeout. Cada versión es una carpeta independiente con su RTL, simulación funcional, pruebas con cocotb, síntesis y simulación post-síntesis, y un README con la arquitectura y los cambios respecto a la versión anterior.
 
+**Autores:** Daniel Mauricio Mejia Hoyos y Jhon Sebastian Rodriguez — Universidad Nacional de Colombia, Sede Manizales.
+
 | Versión | Carpeta | Qué agrega | Estado |
 |---|---|---|---|
 | V1 | [`v1_base/`](v1_base/) | Diseño fabricado con los errores corregidos: RAM con WREN, 32 bits y 2 bytes de dirección; flash sin pérdida de la primera instrucción; núcleo sin latches | Verificada en simulación, cocotb, post-síntesis y post-layout (flujo de Tiny Tapeout con LibreLane: DRC 0, LVS 0) |
