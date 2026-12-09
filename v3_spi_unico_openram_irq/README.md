@@ -373,10 +373,3 @@ La salida es la misma que en la RTL: `femto_UN FPGA` hacia los 2,5 ms, "Hello Wo
 
 Esta simulación comprueba el funcionamiento lógico del layout con un retardo fijo de 1 ns por celda; los retardos reales se revisan en el análisis de tiempos de LibreLane.
 
-## 10. Limitaciones
-
-- `rtl/sky130_sram_32x32.v` es un modelo escrito con los puertos y tiempos del que genera OpenRAM. El que entrega OpenRAM está en `macros/sky130_sram_32x32.v` y se puede usar en su lugar.
-- El interior de la macro no tiene verificación propia: OpenRAM se corre sin su DRC/LVS, LibreLane la trata como caja negra en el LVS y Magic marca errores dentro de ella por las reglas especiales de la SRAM (sección 9.3). Su `.lib` usa el modelo analítico de tiempos de OpenRAM, no una caracterización con SPICE.
-- La macro no trae información de antena en sus pines, así que esa revisión no cubre sus entradas.
-- No hay prueba en FPGA: la macro es de sky130. En una FPGA, el banco se haría con su BRAM.
-- Sigue la limitación de la V2: `sb` y `sh` no están soportados en la RAM SPI.

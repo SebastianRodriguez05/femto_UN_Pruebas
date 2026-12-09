@@ -350,9 +350,3 @@ Simula `post_layout/tt_um_femto.v`, la netlist final de LibreLane con pines de a
 
 Esta simulación comprueba el funcionamiento lógico del layout con un retardo fijo de 1 ns por celda; los retardos reales se revisan en el análisis de tiempos de LibreLane.
 
-## 11. Limitaciones
-
-- `sb` y `sh` no están soportados en la RAM (sección 2).
-- El bus de la FPGA quedó a 30 kHz, así que cada instrucción tarda unos 2,3 ms y el saludo cerca de un segundo. La flash y la FM25V02 admiten un SCK mucho más alto; bajar `SPI_DIV` y `CS_WAIT` en `top_tang20k.v` acelera el procesador sin cambiar el RTL.
-- En la captura de PulseView, 5 de las 2 142 lecturas de la flash devolvieron `FF FF FF FF` (MISO sin manejar), todas mientras el procesador estaba en el bucle; el programa siguió funcionando. No se identificó la causa; el montaje usa cables largos y una protoboard.
-- El banco de registros sigue hecho con flip-flops; la V3 lo cambia por una memoria generada con OpenRAM.

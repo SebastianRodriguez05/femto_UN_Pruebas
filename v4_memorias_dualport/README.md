@@ -392,11 +392,3 @@ La prueba cocotb de Tiny Tapeout (`tinytapeout/test`) pasa en el RTL y en la net
 
 Esta simulación comprueba el funcionamiento lógico del layout con un retardo fijo de 1 ns por celda; los retardos reales se revisan en el análisis de tiempos de LibreLane.
 
-## 9. Limitaciones
-
-- **Modelos de las macros:** `rtl/sky130_sram_32x32.v` y `rtl/sky130_sram_32x32_1rw1r.v` son modelos escritos con los puertos y tiempos de OpenRAM. Los que entrega OpenRAM están en `macros/` y se pueden usar en su lugar.
-- **Interior de las macros sin verificación propia:** OpenRAM se corre sin su DRC/LVS, LibreLane trata las macros como cajas negras en el LVS y Magic marca errores dentro de ellas por las reglas especiales de la SRAM (sección 8.3). Sus `.lib` usan el modelo analítico de tiempos de OpenRAM y no traen información de antena.
-- **Solo palabras completas en la pila y la RAM:** las macros no tienen máscara de escritura, así que `sb` y `sh` sobrescriben la palabra entera. Las lecturas de byte (`lbu`) sí funcionan. Para escribir bytes, la macro se generaría con `write_size = 8`.
-- **Memorias pequeñas:** 128 B de pila y 128 B de variables alcanzan para este programa; un programa más grande necesita macros más grandes.
-- **Tiempos:** con el reloj de 40 MHz del flujo hay violaciones de setup en la esquina lenta (ss, 100 °C); el diseño cumple hasta unos 36,8 MHz.
-- No hay prueba en FPGA: las macros son de sky130. En una FPGA, las memorias se harían con BRAM.

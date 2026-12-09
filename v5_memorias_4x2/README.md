@@ -161,11 +161,3 @@ Resultados:
 
 **Conclusión:** en 4×2 tiles el diseño completo cabe en la síntesis (72 % del bloque) pero no se puede rutear. Alrededor de la macro, la lógica queda al 73–76 % de densidad, demasiado para los canales que dejan la macro y sus pines. La V5 se cierra en la post-síntesis. Para llevarla al layout hay dos caminos: un bloque de 6×2 tiles, con el mismo diseño a cerca del 50 % de densidad, o memorias más pequeñas en 4×2 (pila de 12 palabras, que alcanzan para los 40 bytes de la calculadora, y RAM de 8 variables).
 
-## 6. Limitaciones
-
-- **Sin layout:** ver la sección 5.
-- **Banco de un puerto:** el banco de dos puertos de la V4 no cabe en 4×2, así que el núcleo vuelve a leer rs1 y rs2 en dos ciclos, como en la V3.
-- **Puerta de reloj:** `icg.v` se arma con un latch y una AND de la biblioteca, no con la celda `dlclkp`. Funciona igual, pero el análisis de tiempos de LibreLane la ve como lógica en el camino del reloj y no como una celda de *clock gating*.
-- **Pila de 64 bytes:** alcanza para `hello_v5.S` (20 bytes) y para la calculadora (40 bytes). No hay detección de desborde: una pila más profunda se escribe encima de las palabras más bajas sin aviso.
-- **Solo escrituras de palabra** en la pila y en la RAM de variables (`sw`), como en la V4.
-- No hay prueba en FPGA: el banco es una macro de sky130.
