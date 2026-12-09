@@ -6,7 +6,7 @@ La V1 es el procesador **femto_UN** que se envió a fabricar en el shuttle TTSKY
 
 ## 1. Arquitectura
 
-![Diagrama de bloques de femto_UN V1](img/diagrama_bloques_v1.png)
+![Diagrama de bloques de femto_UN V1](img/diagrama_bloques_v1.svg)
 
 El CPU pone una dirección en `mem_address`. El decodificador usa los 16 bits altos para activar un solo periférico (`cs[0]` flash, `cs[6]` RAM, `cs[5]` UART), y el multiplexor devuelve al CPU el dato de ese periférico por `mem_rdata`. Colores: azul, datos hacia el CPU; verde, datos hacia los periféricos; rojo oscuro, dirección; naranja, control. Fuente editable: [`img/diagrama_bloques_v1.svg`](img/diagrama_bloques_v1.svg).
 
@@ -112,7 +112,7 @@ La vista `sim/tt_um_femto_v1.gtkw` agrupa reloj y reset, CPU, flash, RAM (lo que
 
 `sim/tb_cocotb.v` conecta el chip con los modelos de la flash y la RAM; `sim/test_femto.py` maneja el reloj y el reset desde Python, lee el pin TXD y revisa la memoria.
 
-![Proceso de las pruebas con cocotb](img/cocotb_v1.png)
+![Proceso de las pruebas con cocotb](img/cocotb_v1.svg)
 
 Las dos pruebas:
 

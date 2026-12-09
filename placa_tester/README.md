@@ -8,7 +8,7 @@ La placa corresponde a la arquitectura del chip fabricado, la de la [V1](../v1_b
 
 La placa tester va debajo de la placa de demostración de Tiny Tapeout (ETR), que lleva el chip femto_UN en el QFN breakout. Los conectores IN, BIDIR y OUT de la placa tester entran en los PMOD de entrada, bidireccional y salida de la demo board, y el chip queda conectado directamente a la flash, a la RAM y a la UART. El LED verde (D1) indica que llega la alimentación y el rojo (D2) es el LED del femto (`uo6`).
 
-![Placa tester conectada a la placa de demostración de Tiny Tapeout](img/placa_tester_demoboard.jpg)
+![Placa tester conectada a la placa de demostración de Tiny Tapeout](img/placa_tester_demoboard.jpeg)
 
 ## 1. Conexión con el chip
 

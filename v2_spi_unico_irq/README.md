@@ -11,7 +11,7 @@ Se verifica en simulación funcional (Icarus Verilog), pruebas con cocotb (2/2),
 
 ## 1. Arquitectura
 
-![Diagrama de bloques de femto_UN V2](img/diagrama_bloques_v2.png)
+![Diagrama de bloques de femto_UN V2](img/diagrama_bloques_v2.svg)
 
 El decodificador de direcciones y el multiplexor son los de la V1. La diferencia es que `cs[0]` (flash) y `cs[6]` (RAM) van al mismo controlador, que elige con cuál CS hablar, y que ese controlador devuelve un solo dato (`spi_rdata`) y una sola señal de ocupado (`busy`). Colores: azul, datos hacia el CPU; verde, datos hacia los periféricos; rojo oscuro, dirección; naranja, control; gris, bus SPI externo; magenta, interrupciones. Fuente editable: [`img/diagrama_bloques_v2.svg`](img/diagrama_bloques_v2.svg).
 
