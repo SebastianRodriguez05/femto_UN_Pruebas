@@ -6,6 +6,10 @@ La placa corresponde a la arquitectura del chip fabricado, la de la [V1](../v1_b
 
 ![Foto de la placa femto_UN tester v1.0](img/placa_tester_foto.png)
 
+La placa tester va debajo de la placa de demostración de Tiny Tapeout (ETR), que lleva el chip femto_UN en el QFN breakout. Los conectores IN, BIDIR y OUT de la placa tester entran en los PMOD de entrada, bidireccional y salida de la demo board, y el chip queda conectado directamente a la flash, a la RAM y a la UART. El LED verde (D1) indica que llega la alimentación y el rojo (D2) es el LED del femto (`uo6`).
+
+![Placa tester conectada a la placa de demostración de Tiny Tapeout](img/placa_tester_demoboard.jpg)
+
 ## 1. Conexión con el chip
 
 Los tres conectores PMOD (2 × 6, 2,54 mm) siguen la disposición de la librería de Tiny Tapeout: `ui_in` a la izquierda (**IN**), `uio` en el centro (**BIDIR**) y `uo_out` a la derecha (**OUT**). BIDIR no se usa en el femto_UN.
@@ -82,7 +86,7 @@ placa_tester/
 │   ├── femto_UN_tester.kicad_pcb     PCB
 │   ├── fp-lib-table, sym-lib-table   Librerías del proyecto
 │   └── kicad-tinytapeout-pmod-lib-main/   Librería de Tiny Tapeout para los PMOD (Apache 2.0)
-└── img/                              Foto y figura del PCB
+└── img/                              Fotos (sola y sobre la demo board) y figura del PCB
 ```
 
 Para abrirla: KiCad 10 → *Abrir proyecto* → `kicad/femto_UN_tester.kicad_pro`. Las tablas de librerías apuntan a la carpeta `kicad-tinytapeout-pmod-lib-main/` con `${KIPRJMOD}`, así que el proyecto abre sin configurar nada.
